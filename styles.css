@@ -1,0 +1,40 @@
+/* The outline itself */
+.outline-selection-box {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+}
+
+.outline-selection-svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 1px;
+	height: 1px;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.outline-selection-svg path {
+	fill: var(--outline-selection-color);
+	fill-opacity: var(--outline-selection-fill);
+	stroke: var(--outline-selection-color);
+	stroke-width: var(--outline-selection-width);
+	stroke-linejoin: round;
+}
+
+/* Hide Obsidian's own selection highlight while the plugin is on, so the two don't overlap */
+body.outline-selection-active .cm-editor .cm-selectionLayer .cm-selectionBackground,
+body.outline-selection-active .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+	background: transparent !important;
+}
+
+body.outline-selection-active .markdown-source-view.mod-cm6 .cm-content ::selection,
+body.outline-selection-active .markdown-source-view.mod-cm6 .cm-content::selection,
+body.outline-selection-active .markdown-source-view.mod-cm6 .cm-line .cm-selection,
+body.outline-selection-active .markdown-source-view.mod-cm6 .cm-line .cm-inline-code .cm-selection {
+	background-color: transparent !important;
+}
