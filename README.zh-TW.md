@@ -26,7 +26,7 @@ Obsidian plugin，讓文字反白像 LibreOffice 一樣，整段選取畫成一�
 
 ### 手動安裝
 
-1. 從[最新的 release](https://github.com/chichichi959595/outline-selection/releases/latest) 下載 `main.js`、`manifest.json`、`styles.css`。
+1. 從[最新的 release](https://github.com/chichichi959595/outline_selection/releases/latest) 下載 `main.js`、`manifest.json`、`styles.css`。
 2. 放到 vault 裡的 `.obsidian/plugins/outline-selection/`。
 3. 到設定 → 第三方外掛啟用。
 

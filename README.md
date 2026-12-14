@@ -26,7 +26,7 @@ Settings → Community plugins → Browse → search `Outline Selection` → Ins
 
 ### Manual
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/chichichi959595/outline-selection/releases/latest).
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/chichichi959595/outline_selection/releases/latest).
 2. Put them in `.obsidian/plugins/outline-selection/` inside your vault.
 3. Enable the plugin in Settings → Community plugins.
 

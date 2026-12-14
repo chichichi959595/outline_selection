@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS: OutlineSelectionSettings = {
 	colorDark: "#8ab4f0",
 };
 
+const REPO_URL = "https://github.com/chichichi959595/outline_selection";
 const LANGUAGES: LanguageSetting[] = ["auto", "en", "zh-TW"];
 const SHAPES: Shape[] = ["rect", "stair"];
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -153,6 +154,25 @@ export class OutlineSelectionSettingTab extends PluginSettingTab {
 							const { language } = this.plugin.settings;
 							Object.assign(this.plugin.settings, DEFAULT_SETTINGS, { language });
 							void this.plugin.saveSettings().then(() => this.update());
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				items: [
+					{
+						name: t.starName,
+						desc: t.starDesc,
+						action: () => {
+							window.open(REPO_URL);
+						},
+					},
+					{
+						name: t.issueName,
+						desc: t.issueDesc,
+						action: () => {
+							window.open(`${REPO_URL}/issues/new`);
 						},
 					},
 				],

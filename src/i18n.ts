@@ -24,6 +24,10 @@ const en = {
 	resetName: "Reset to defaults",
 	resetDesc: "Restore every setting on this page, including colors.",
 	resetButton: "Reset",
+	starName: "Star on GitHub",
+	starDesc: "If this plugin helps you, a star on GitHub is appreciated. Opens the repository page in your browser.",
+	issueName: "Report an issue on GitHub",
+	issueDesc: "Found a bug or have an idea? Opens a new issue in your browser.",
 };
 
 const zhTW: typeof en = {
@@ -47,6 +51,10 @@ const zhTW: typeof en = {
 	resetName: "還原預設值",
 	resetDesc: "把這個頁面的所有設定（包含顏色）還原。",
 	resetButton: "還原",
+	starName: "到 GitHub 按星星",
+	starDesc: "如果這個 plugin 對你有幫助，歡迎到 GitHub 按個星星。會在瀏覽器開啟 repo 頁面。",
+	issueName: "到 GitHub 回報問題",
+	issueDesc: "發現 bug 或有想法嗎？會在瀏覽器開啟新的 issue 頁面。",
 };
 
 // The language setting itself is always shown in English, so it stays findable after a wrong choice
