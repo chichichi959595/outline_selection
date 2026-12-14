@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "declaration-no-important": true,
+    "color-no-invalid-hex": true,
+    "no-duplicate-selectors": true,
+    "block-no-empty": true
+  }
+}

@@ -26,15 +26,18 @@
 	stroke-linejoin: round;
 }
 
-/* Hide Obsidian's own selection highlight while the plugin is on, so the two don't overlap */
-body.outline-selection-active .cm-editor .cm-selectionLayer .cm-selectionBackground,
-body.outline-selection-active .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
-	background: transparent !important;
+/*
+ * Hide Obsidian's own selection highlight while the plugin is on, so the two don't overlap.
+ * No !important: each selector below is more specific than the rule it overrides
+ * (Obsidian: up to 6 classes, CodeMirror's theme: 5 classes).
+ */
+body.outline-selection-active .markdown-source-view.mod-cm6 .cm-editor .cm-scroller .cm-selectionLayer .cm-selectionBackground {
+	background: transparent;
 }
 
 body.outline-selection-active .markdown-source-view.mod-cm6 .cm-content ::selection,
 body.outline-selection-active .markdown-source-view.mod-cm6 .cm-content::selection,
 body.outline-selection-active .markdown-source-view.mod-cm6 .cm-line .cm-selection,
 body.outline-selection-active .markdown-source-view.mod-cm6 .cm-line .cm-inline-code .cm-selection {
-	background-color: transparent !important;
+	background-color: transparent;
 }

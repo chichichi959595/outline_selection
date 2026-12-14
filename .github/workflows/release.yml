@@ -31,6 +31,9 @@ jobs:
       - name: Lint (Obsidian community plugin rules)
         run: pnpm lint
 
+      - name: Lint CSS (no !important)
+        run: pnpm lint:css
+
       - name: Unit tests
         run: pnpm test
 
