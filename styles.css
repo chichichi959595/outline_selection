@@ -41,3 +41,31 @@ body.outline-selection-active .markdown-source-view.mod-cm6 .cm-line .cm-selecti
 body.outline-selection-active .markdown-source-view.mod-cm6 .cm-line .cm-inline-code .cm-selection {
 	background-color: transparent;
 }
+
+/* Outline for reading view and table cells, drawn on a fixed overlay (see dom-overlay.ts) */
+.outline-selection-dom {
+	position: fixed;
+	left: 0;
+	top: 0;
+	/* Full window: the clip-path set from code is measured against this box, so it cannot be 0 x 0 */
+	width: 100vw;
+	height: 100vh;
+	z-index: 10;
+	pointer-events: none;
+}
+
+/* Hidden copy of a <textarea>, used to measure where its selected text sits */
+.outline-selection-mirror {
+	position: fixed;
+	visibility: hidden;
+	pointer-events: none;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+/* The overlay draws the selection there, so hide the native highlight to avoid a double fill */
+body.outline-selection-active .markdown-reading-view ::selection,
+body.outline-selection-active .markdown-reading-view::selection,
+body.outline-selection-active .ggt textarea.ggt-input::selection {
+	background-color: transparent;
+}

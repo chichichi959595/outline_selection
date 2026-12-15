@@ -108,3 +108,42 @@ export function buildPath(rows: Row[], radius: number): string {
 	}
 	return d + "Z";
 }
+
+/** A rectangle as the browser reports it (`getClientRects`). */
+export interface Box {
+	left: number;
+	right: number;
+	top: number;
+	bottom: number;
+	width: number;
+	height: number;
+}
+
+/**
+ * Merge the loose rectangles of a DOM selection into one row per visual line.
+ * Rectangles on the same line are joined when they touch or are less than `gap` apart,
+ * so text in separate columns or table cells stays in separate rows.
+ */
+export function rectsToRows(rects: Box[], gap = 12): Row[] {
+	const items: Row[] = rects
+		.filter((r) => r.width > EPS && r.height > EPS)
+		.map((r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }))
+		.sort((a, b) => a.top - b.top || a.left - b.left);
+	const lines: Row[] = [];
+	for (const r of items) {
+		const line = lines.find((l) => {
+			const overlap = Math.min(l.bottom, r.bottom) - Math.max(l.top, r.top);
+			const minHeight = Math.min(l.bottom - l.top, r.bottom - r.top);
+			return overlap > minHeight * 0.5 && r.left - l.right < gap && l.left - r.right < gap;
+		});
+		if (line) {
+			line.left = Math.min(line.left, r.left);
+			line.right = Math.max(line.right, r.right);
+			line.top = Math.min(line.top, r.top);
+			line.bottom = Math.max(line.bottom, r.bottom);
+		} else {
+			lines.push(r);
+		}
+	}
+	return lines.sort((a, b) => a.top - b.top || a.left - b.left);
+}

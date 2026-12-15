@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyShape, buildPath, groupRows, Row } from "./geometry";
+import { applyShape, Box, buildPath, groupRows, rectsToRows, Row } from "./geometry";
 
 const row = (left: number, right: number, top: number): Row => ({ left, right, top, bottom: top + 20 });
 
@@ -70,5 +70,38 @@ describe("buildPath", () => {
 
 	it("returns an empty string for no rows", () => {
 		expect(buildPath([], 4)).toBe("");
+	});
+});
+
+const box = (left: number, right: number, top: number, bottom = top + 20): Box => ({
+	left,
+	right,
+	top,
+	bottom,
+	width: right - left,
+	height: bottom - top,
+});
+
+describe("rectsToRows", () => {
+	it("joins rectangles of the same line into one row", () => {
+		const rows = rectsToRows([box(0, 40, 0), box(42, 90, 1, 21), box(0, 60, 20)]);
+		expect(rows).toEqual([
+			{ left: 0, right: 90, top: 0, bottom: 21 },
+			{ left: 0, right: 60, top: 20, bottom: 40 },
+		]);
+	});
+
+	it("keeps rectangles that are far apart on the same line as separate rows", () => {
+		const rows = rectsToRows([box(0, 40, 0), box(200, 260, 0)]);
+		expect(rows).toHaveLength(2);
+	});
+
+	it("joins everything on a line when the gap is unlimited (cells of a table row)", () => {
+		const rows = rectsToRows([box(0, 40, 0), box(200, 260, 0), box(500, 560, 1, 21)], Infinity);
+		expect(rows).toEqual([{ left: 0, right: 560, top: 0, bottom: 21 }]);
+	});
+
+	it("drops empty rectangles", () => {
+		expect(rectsToRows([box(10, 10, 0), box(0, 30, 5, 5)])).toEqual([]);
 	});
 });

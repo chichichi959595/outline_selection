@@ -1,5 +1,6 @@
 import { Extension } from "@codemirror/state";
 import { Plugin } from "obsidian";
+import { DomSelectionOverlay } from "./dom-overlay";
 import { selectionOutline } from "./selection-layer";
 import { DEFAULT_SETTINGS, OutlineSelectionSettings, OutlineSelectionSettingTab } from "./settings";
 
@@ -13,6 +14,8 @@ export default class OutlineSelectionPlugin extends Plugin {
 	private readonly editorExtensions: Extension[] = [];
 	/** Every window we draw in: the main window plus any popout windows. */
 	private readonly windows = new Set<Window>();
+	/** Outlines for reading view and table cells, which the editor layer cannot reach. */
+	private readonly overlays = new Map<Window, DomSelectionOverlay>();
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -21,7 +24,7 @@ export default class OutlineSelectionPlugin extends Plugin {
 
 		this.attachWindow(this.app.workspace.containerEl.win);
 		this.registerEvent(this.app.workspace.on("window-open", (_workspaceWindow, win) => this.attachWindow(win)));
-		this.registerEvent(this.app.workspace.on("window-close", (_workspaceWindow, win) => this.windows.delete(win)));
+		this.registerEvent(this.app.workspace.on("window-close", (_workspaceWindow, win) => this.detachWindow(win)));
 		// The light or dark color depends on the current theme
 		this.registerEvent(this.app.workspace.on("css-change", () => this.applyStyle()));
 		this.refreshExtensions();
@@ -29,10 +32,12 @@ export default class OutlineSelectionPlugin extends Plugin {
 
 	onunload(): void {
 		for (const win of this.windows) {
+			this.overlays.get(win)?.destroy();
 			win.document.body.classList.remove(ACTIVE_CLASS);
 			for (const name of CSS_VARS) win.document.body.style.removeProperty(name);
 		}
 		this.windows.clear();
+		this.overlays.clear();
 	}
 
 	async loadSettings(): Promise<void> {
@@ -48,7 +53,19 @@ export default class OutlineSelectionPlugin extends Plugin {
 
 	private attachWindow(win: Window): void {
 		this.windows.add(win);
+		if (!this.overlays.has(win)) {
+			this.overlays.set(
+				win,
+				new DomSelectionOverlay(win, () => ({ shape: this.settings.shape, radius: this.settings.radius })),
+			);
+		}
 		this.applyStyleTo(win);
+	}
+
+	private detachWindow(win: Window): void {
+		this.overlays.get(win)?.destroy();
+		this.overlays.delete(win);
+		this.windows.delete(win);
 	}
 
 	private refreshExtensions(): void {

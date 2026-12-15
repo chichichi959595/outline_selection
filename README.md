@@ -11,6 +11,7 @@ An Obsidian plugin that draws one rounded outline around your text selection, th
 - One outline around the whole selection. In **Box** mode the first line starts where you started selecting, the last line stops where you stopped, and the lines in between are filled edge to edge
 - **Stair** mode follows the end of every line instead
 - Rounded corners, with adjustable radius, border width and fill opacity
+- A rendered Mermaid diagram is all or nothing: a selection that only runs partly into one stops at its edge, and one that covers the whole diagram includes it
 - Colors: follow your theme's accent color, or pick separate colors for light and dark themes
 - Works with wrapped lines, blank lines, multiple cursors and Live Preview (the outline re-measures when hidden markdown symbols appear)
 - Works in popout windows
@@ -34,7 +35,8 @@ Settings → Community plugins → Browse → search `Outline Selection` → Ins
 
 - Only the part of the selection that is on screen is outlined
 - Right-to-left text is not handled specially
-- Reading view is not affected; the plugin works in the editor (Live Preview and Source mode)
+- Works in the editor (Live Preview and Source mode) and in reading view
+- Table cells of [gogoga Table](https://github.com/JackWeiGogoga) are outlined too, while you edit them and in reading view; other table plugins are not handled
 
 ## Development
 

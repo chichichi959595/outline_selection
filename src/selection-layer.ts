@@ -1,5 +1,6 @@
-import { EditorSelection, Extension, Facet, StateEffect } from "@codemirror/state";
+import { EditorSelection, Extension, Facet, StateEffect, Text } from "@codemirror/state";
 import { EditorView, layer, LayerMarker, ViewPlugin } from "@codemirror/view";
+import { clampOutsideBlocks, findFencedBlocks, Span } from "./blocks";
 import { applyShape, buildPath, groupRows, Row, Shape } from "./geometry";
 
 export interface LayerOptions {
@@ -64,6 +65,24 @@ class OutlineMarker implements LayerMarker {
 	}
 }
 
+/** Rendered diagrams are all or nothing: the outline never covers part of one (see clampOutsideBlocks). */
+const mermaidCache = new WeakMap<Text, Span[]>();
+
+function mermaidBlocks(doc: Text): Span[] {
+	let blocks = mermaidCache.get(doc);
+	if (!blocks) {
+		function* lines() {
+			for (let i = 1; i <= doc.lines; i++) {
+				const line = doc.line(i);
+				yield { from: line.from, to: line.to, text: line.text };
+			}
+		}
+		blocks = findFencedBlocks(lines(), "mermaid");
+		mermaidCache.set(doc, blocks);
+	}
+	return blocks;
+}
+
 /** Measure the selection one visual line at a time, in coordinates relative to the scroller's content. */
 function measureRows(view: EditorView, from: number, to: number): Row[] {
 	const doc = view.state.doc;
@@ -86,7 +105,9 @@ function measureRows(view: EditorView, from: number, to: number): Row[] {
 			const endCoords = end > start ? view.coordsAtPos(end, -1) : startCoords;
 			// A selection that stops at the very start of a line has not touched that line
 			const untouched = end === start && start === rangeTo && start === line.from && rangeTo > rangeFrom;
-			if (startCoords && endCoords && !untouched) {
+			// A line Live Preview hides (a comment, for instance) has no height, so it has nothing to outline
+			const hidden = !!startCoords && startCoords.bottom - startCoords.top < 1;
+			if (startCoords && endCoords && !untouched && !hidden) {
 				const centre = (startCoords.top + startCoords.bottom) / 2 - originY;
 				const height = Math.max(view.defaultLineHeight, startCoords.bottom - startCoords.top);
 				const left = startCoords.left - originX;
@@ -114,7 +135,8 @@ function contentRight(view: EditorView): number {
 }
 
 const outlineLayer = layer({
-	above: false,
+	// Above the content, so opaque widgets (a table header, a code block) do not hide the fill
+	above: true,
 	class: "outline-selection-layer",
 	update(update) {
 		return (
@@ -131,7 +153,9 @@ const outlineLayer = layer({
 		const markers: OutlineMarker[] = [];
 		for (const range of view.state.selection.ranges) {
 			if (range.empty) continue;
-			const rows = applyShape(measureRows(view, range.from, range.to), shape, contentRight(view));
+			const span = clampOutsideBlocks(range.from, range.to, mermaidBlocks(view.state.doc));
+			if (!span) continue;
+			const rows = applyShape(measureRows(view, span.from, span.to), shape, contentRight(view));
 			for (const group of groupRows(rows)) markers.push(new OutlineMarker(buildPath(group, radius)));
 		}
 		return markers;
