@@ -42,6 +42,14 @@ body.outline-selection-active .markdown-source-view.mod-cm6 .cm-line .cm-inline-
 	background-color: transparent;
 }
 
+/*
+ * Image cells drawn by the ggi plugin paint their own selection fill (var(--text-selection)) when inside a range.
+ * Hide it so only this plugin's outline shows. The accent border of a clicked image (.is-selected) is left alone.
+ */
+body.outline-selection-active .ggi-lp.is-in-range .ggi-cell::after {
+	background: transparent;
+}
+
 /* Outline for reading view and table cells, drawn on a fixed overlay (see dom-overlay.ts) */
 .outline-selection-dom {
 	position: fixed;
