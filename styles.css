@@ -55,12 +55,31 @@ body.outline-selection-active .ggi-lp.is-in-range .ggi-cell::after {
 	position: fixed;
 	left: 0;
 	top: 0;
-	/* Full window: the clip-path set from code is measured against this box, so it cannot be 0 x 0 */
 	width: 100vw;
 	height: 100vh;
 	z-index: 10;
 	pointer-events: none;
-	clip-path: var(--outline-selection-clip, none);
+}
+
+/* Keeps the outline inside the pane: a box the size of the pane that clips what is drawn in it */
+.outline-selection-clip {
+	position: absolute;
+	left: var(--outline-selection-clip-left, 0);
+	top: var(--outline-selection-clip-top, 0);
+	width: var(--outline-selection-clip-width, 100vw);
+	height: var(--outline-selection-clip-height, 100vh);
+	overflow: hidden;
+	pointer-events: none;
+}
+
+/* Window sized and shifted back, so the outline keeps using window coordinates */
+.outline-selection-clip-inner {
+	position: absolute;
+	left: calc(var(--outline-selection-clip-left, 0px) * -1);
+	top: calc(var(--outline-selection-clip-top, 0px) * -1);
+	width: 100vw;
+	height: 100vh;
+	pointer-events: none;
 }
 
 /* Hidden copy of a <textarea>, used to measure where its selected text sits */
@@ -96,7 +115,6 @@ body.outline-selection-active .ggi-lp.is-in-range .ggi-cell::after {
 	line-height: var(--outline-selection-mirror-line-height);
 	text-align: var(--outline-selection-mirror-text-align);
 	text-transform: var(--outline-selection-mirror-text-transform);
-	text-indent: var(--outline-selection-mirror-text-indent);
 	tab-size: var(--outline-selection-mirror-tab-size);
 	word-spacing: var(--outline-selection-mirror-word-spacing);
 	direction: var(--outline-selection-mirror-direction);

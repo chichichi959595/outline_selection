@@ -39,7 +39,6 @@ const MIRROR_PROPS = [
 	"line-height",
 	"text-align",
 	"text-transform",
-	"text-indent",
 	"tab-size",
 	"word-spacing",
 	"direction",
@@ -91,7 +90,8 @@ export class DomSelectionOverlay {
 
 	draw(): void {
 		this.host.empty();
-		this.host.setCssProps({ "--outline-selection-clip": "none" });
+		const clip = this.host.createDiv({ cls: "outline-selection-clip" });
+		const inner = clip.createDiv({ cls: "outline-selection-clip-inner" });
 
 		const active = this.doc.activeElement;
 		// tagName / nodeType instead of instanceof, so it also works in popout windows on older Obsidian versions
@@ -105,14 +105,20 @@ export class DomSelectionOverlay {
 		const pane = measured[0].anchor.closest(".view-content") ?? measured[0].anchor.closest(".workspace-leaf-content");
 		if (pane) {
 			const p = pane.getBoundingClientRect();
-			const { innerWidth: w, innerHeight: h } = this.win;
-			this.host.setCssProps({ "--outline-selection-clip": `inset(${p.top}px ${w - p.right}px ${h - p.bottom}px ${p.left}px)` });
+			const vars = {
+				"--outline-selection-clip-left": `${p.left}px`,
+				"--outline-selection-clip-top": `${p.top}px`,
+				"--outline-selection-clip-width": `${p.width}px`,
+				"--outline-selection-clip-height": `${p.height}px`,
+			};
+			clip.setCssProps(vars);
+			inner.setCssProps(vars);
 		}
 
 		const { shape, radius } = this.getOptions();
 		for (const { rows, fullRight } of measured) {
 			for (const group of groupRows(applyShape(rows, shape, fullRight))) {
-				const wrapper = this.host.createDiv({ cls: "outline-selection-box" });
+				const wrapper = inner.createDiv({ cls: "outline-selection-box" });
 				const svg = wrapper.createSvg("svg", { cls: "outline-selection-svg" });
 				svg.createSvg("path", { attr: { d: buildPath(group, radius) } });
 			}

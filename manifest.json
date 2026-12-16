@@ -1,7 +1,7 @@
 {
   "id": "outline-selection",
   "name": "Outline Selection",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "minAppVersion": "1.13.1",
   "description": "Draw a single rounded outline around multi-line text selections, like LibreOffice.",
   "author": "chichichi959595",
