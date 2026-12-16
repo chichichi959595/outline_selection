@@ -60,6 +60,7 @@ body.outline-selection-active .ggi-lp.is-in-range .ggi-cell::after {
 	height: 100vh;
 	z-index: 10;
 	pointer-events: none;
+	clip-path: var(--outline-selection-clip, none);
 }
 
 /* Hidden copy of a <textarea>, used to measure where its selected text sits */
@@ -69,6 +70,36 @@ body.outline-selection-active .ggi-lp.is-in-range .ggi-cell::after {
 	pointer-events: none;
 	white-space: pre-wrap;
 	overflow-wrap: break-word;
+	left: var(--outline-selection-mirror-left);
+	top: var(--outline-selection-mirror-top);
+	width: var(--outline-selection-mirror-width);
+	word-break: var(--outline-selection-mirror-word-break);
+	box-sizing: var(--outline-selection-mirror-box-sizing);
+	padding-top: var(--outline-selection-mirror-padding-top);
+	padding-right: var(--outline-selection-mirror-padding-right);
+	padding-bottom: var(--outline-selection-mirror-padding-bottom);
+	padding-left: var(--outline-selection-mirror-padding-left);
+	border-top-width: var(--outline-selection-mirror-border-top-width);
+	border-right-width: var(--outline-selection-mirror-border-right-width);
+	border-bottom-width: var(--outline-selection-mirror-border-bottom-width);
+	border-left-width: var(--outline-selection-mirror-border-left-width);
+	border-top-style: var(--outline-selection-mirror-border-top-style);
+	border-right-style: var(--outline-selection-mirror-border-right-style);
+	border-bottom-style: var(--outline-selection-mirror-border-bottom-style);
+	border-left-style: var(--outline-selection-mirror-border-left-style);
+	font-family: var(--outline-selection-mirror-font-family);
+	font-size: var(--outline-selection-mirror-font-size);
+	font-weight: var(--outline-selection-mirror-font-weight);
+	font-style: var(--outline-selection-mirror-font-style);
+	font-variant: var(--outline-selection-mirror-font-variant);
+	letter-spacing: var(--outline-selection-mirror-letter-spacing);
+	line-height: var(--outline-selection-mirror-line-height);
+	text-align: var(--outline-selection-mirror-text-align);
+	text-transform: var(--outline-selection-mirror-text-transform);
+	text-indent: var(--outline-selection-mirror-text-indent);
+	tab-size: var(--outline-selection-mirror-tab-size);
+	word-spacing: var(--outline-selection-mirror-word-spacing);
+	direction: var(--outline-selection-mirror-direction);
 }
 
 /* The overlay draws the selection there, so hide the native highlight to avoid a double fill */

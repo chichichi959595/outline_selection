@@ -91,7 +91,7 @@ export class DomSelectionOverlay {
 
 	draw(): void {
 		this.host.empty();
-		this.host.setCssProps({ "clip-path": "" });
+		this.host.setCssProps({ "--outline-selection-clip": "none" });
 
 		const active = this.doc.activeElement;
 		// tagName / nodeType instead of instanceof, so it also works in popout windows on older Obsidian versions
@@ -106,7 +106,7 @@ export class DomSelectionOverlay {
 		if (pane) {
 			const p = pane.getBoundingClientRect();
 			const { innerWidth: w, innerHeight: h } = this.win;
-			this.host.setCssProps({ "clip-path": `inset(${p.top}px ${w - p.right}px ${h - p.bottom}px ${p.left}px)` });
+			this.host.setCssProps({ "--outline-selection-clip": `inset(${p.top}px ${w - p.right}px ${h - p.bottom}px ${p.left}px)` });
 		}
 
 		const { shape, radius } = this.getOptions();
@@ -127,19 +127,19 @@ export class DomSelectionOverlay {
 		const box = ta.getBoundingClientRect();
 		const cs = this.win.getComputedStyle(ta);
 		const mirror = this.doc.body.createDiv();
-		const copied: Record<string, string> = {};
-		for (const prop of MIRROR_PROPS) copied[prop] = cs.getPropertyValue(prop);
+		// Only custom properties go through setCssProps; styles.css maps each one onto the real property
+		const vars: Record<string, string> = {
+			"--outline-selection-mirror-left": `${box.left}px`,
+			"--outline-selection-mirror-top": `${box.top - ta.scrollTop}px`,
+			"--outline-selection-mirror-width": `${box.width}px`,
+			"--outline-selection-mirror-word-break": cs.wordBreak,
+		};
+		for (const prop of MIRROR_PROPS) vars[`--outline-selection-mirror-${prop}`] = cs.getPropertyValue(prop);
 		mirror.addClass("outline-selection-mirror");
-		mirror.setCssProps({
-			...copied,
-			left: `${box.left}px`,
-			top: `${box.top - ta.scrollTop}px`,
-			width: `${box.width}px`,
-			"word-break": cs.wordBreak,
-		});
-		const selected = this.doc.createElement("span");
-		selected.textContent = value.slice(start, end);
-		mirror.append(this.doc.createTextNode(value.slice(0, start)), selected, this.doc.createTextNode(value.slice(end)));
+		mirror.setCssProps(vars);
+		mirror.appendText(value.slice(0, start));
+		const selected = mirror.createSpan({ text: value.slice(start, end) });
+		mirror.appendText(value.slice(end));
 		const rows = rectsToRows(Array.from(selected.getClientRects()));
 		mirror.remove();
 
