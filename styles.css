@@ -118,6 +118,8 @@ body.outline-selection-active .ggi-lp.is-in-range .ggi-cell::after {
 	tab-size: var(--outline-selection-mirror-tab-size);
 	word-spacing: var(--outline-selection-mirror-word-spacing);
 	direction: var(--outline-selection-mirror-direction);
+	line-break: var(--outline-selection-mirror-line-break);
+	text-rendering: var(--outline-selection-mirror-text-rendering);
 }
 
 /* The overlay draws the selection there, so hide the native highlight to avoid a double fill */

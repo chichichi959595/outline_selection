@@ -42,6 +42,8 @@ const MIRROR_PROPS = [
 	"tab-size",
 	"word-spacing",
 	"direction",
+	"line-break",
+	"text-rendering",
 ] as const;
 
 /**
