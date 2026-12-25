@@ -32,6 +32,28 @@ export function applyShape(rows: Row[], shape: Shape, fullRight: number): Row[] 
 }
 
 /**
+ * Join consecutive rows that sit at the same height into one.
+ * Document lines hidden in a fold are all measured at its "…" placeholder, on the line of the folded heading;
+ * stacking them as separate rows would draw the outline through the text.
+ */
+export function mergeCoincidentRows(rows: Row[]): Row[] {
+	const merged: Row[] = [];
+	for (const row of rows) {
+		const prev = merged[merged.length - 1];
+		const overlap = prev ? Math.min(prev.bottom, row.bottom) - Math.max(prev.top, row.top) : 0;
+		if (prev && overlap > Math.min(prev.bottom - prev.top, row.bottom - row.top) / 2) {
+			prev.left = Math.min(prev.left, row.left);
+			prev.right = Math.max(prev.right, row.right);
+			prev.top = Math.min(prev.top, row.top);
+			prev.bottom = Math.max(prev.bottom, row.bottom);
+		} else {
+			merged.push({ ...row });
+		}
+	}
+	return merged;
+}
+
+/**
  * Split rows into groups that can share one outline.
  * Two neighbouring rows belong together only if they overlap horizontally;
  * otherwise they are separate boxes (the outline would otherwise cross itself).

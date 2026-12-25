@@ -1,7 +1,7 @@
 import { EditorSelection, Extension, Facet, StateEffect, Text } from "@codemirror/state";
-import { EditorView, layer, LayerMarker, ViewPlugin } from "@codemirror/view";
+import { BlockType, EditorView, layer, LayerMarker, ViewPlugin } from "@codemirror/view";
 import { clampOutsideBlocks, findFencedBlocks, Span } from "./blocks";
-import { applyShape, buildPath, groupRows, Row, Shape } from "./geometry";
+import { applyShape, buildPath, groupRows, mergeCoincidentRows, Row, Shape } from "./geometry";
 
 export interface LayerOptions {
 	shape: Shape;
@@ -96,6 +96,19 @@ function measureRows(view: EditorView, from: number, to: number): Row[] {
 	const rangeTo = Math.min(to, view.viewport.to);
 
 	for (let pos = rangeFrom; pos <= rangeTo; ) {
+		// A block drawn in place of its lines (a table, for instance) counts as one tall row. Its text positions
+		// say nothing about its size: gogoga Table reports a single line at the edge of the table for all of them.
+		// A selection that stays within the block is measured by position, as it does not cover the block.
+		const block = view.lineBlockAt(pos);
+		if (block.type === BlockType.WidgetRange && (from < block.from || to > block.to || (from === block.from && to === block.to))) {
+			// A selection that stops right before the block has not touched it
+			if (block.height >= 1 && to > block.from) {
+				const top = view.documentTop + block.top - originY;
+				rows.push({ left: contentLeft(view), right: contentRight(view), top, bottom: top + block.height });
+			}
+			pos = block.to + 1;
+			continue;
+		}
 		const line = doc.lineAt(pos);
 		let start = pos;
 		for (;;) {
@@ -113,8 +126,7 @@ function measureRows(view: EditorView, from: number, to: number): Row[] {
 				const left = startCoords.left - originX;
 				rows.push({
 					left,
-					// An empty stretch (a blank line) still gets a small mark
-					right: end > start ? Math.max(endCoords.right - originX, left + 1) : left + 6,
+					right: end > start ? Math.max(endCoords.right - originX, left + 1) : left,
 					top: centre - height / 2,
 					bottom: centre + height / 2,
 				});
@@ -124,7 +136,15 @@ function measureRows(view: EditorView, from: number, to: number): Row[] {
 		}
 		pos = line.to + 1;
 	}
-	return rows;
+	// An empty stretch (a blank line) still gets a small mark, unless it is hidden in a fold and merged away
+	return mergeCoincidentRows(rows).map((r) => (r.right === r.left ? { ...r, right: r.left + 6 } : r));
+}
+
+function contentLeft(view: EditorView): number {
+	const scroller = view.scrollDOM.getBoundingClientRect();
+	const content = view.contentDOM.getBoundingClientRect();
+	const padding = parseFloat(getComputedStyle(view.contentDOM).paddingLeft) || 0;
+	return content.left + padding - (scroller.left - view.scrollDOM.scrollLeft);
 }
 
 function contentRight(view: EditorView): number {

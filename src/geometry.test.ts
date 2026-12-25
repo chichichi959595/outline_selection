@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyShape, Box, buildPath, groupRows, rectsToRows, Row } from "./geometry";
+import { applyShape, Box, buildPath, groupRows, mergeCoincidentRows, rectsToRows, Row } from "./geometry";
 
 const row = (left: number, right: number, top: number): Row => ({ left, right, top, bottom: top + 20 });
 
@@ -26,6 +26,18 @@ describe("applyShape", () => {
 
 	it("handles an empty list", () => {
 		expect(applyShape([], "rect", 500)).toEqual([]);
+	});
+});
+
+describe("mergeCoincidentRows", () => {
+	it("joins the hidden lines of a fold with the folded heading", () => {
+		const rows = [row(0, 100, 0), row(110, 120, 0), row(120, 120, 0), row(0, 80, 20)];
+		expect(mergeCoincidentRows(rows)).toEqual([row(0, 120, 0), row(0, 80, 20)]);
+	});
+
+	it("keeps lines that only overlap slightly apart", () => {
+		const rows = [row(0, 100, 0), row(0, 80, 15)];
+		expect(mergeCoincidentRows(rows)).toEqual(rows);
 	});
 });
 
