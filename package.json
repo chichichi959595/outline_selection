@@ -1,6 +1,6 @@
 {
   "name": "outline-selection",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Draw a single rounded outline around multi-line text selections in Obsidian.",
   "main": "main.js",
   "scripts": {
